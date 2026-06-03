@@ -1,0 +1,9 @@
+input[type="range"] {
+    -webkit-appearance: none; /* For Chrome, Safari, newer Edge, and Opera */
+    appearance: none;         /* Modern standard property */
+    width: 100%;
+    height: 6px;
+    border-radius: 3px;
+    background: #e0e0e0;
+    outline: none;
+}

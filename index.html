@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EMI Calculator</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #4a0e17 0%, #0a0304 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            color: #ffffff;
+        }
+
+        .calculator-container {
+            width: 100%;
+            max-width: 1000px;
+            background: transparent;
+            padding: 20px;
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            font-weight: 600;
+            margin-bottom: 30px;
+            color: #f3a3b2;
+        }
+
+        /* Main Grid: Left inputs, Right results */
+        .calculator-grid {
+            display: grid;
+            grid-template-columns: 1.2fr 0.8fr;
+            gap: 40px;
+            align-items: center;
+        }
+
+        /* Left Side: White Card for Inputs */
+        .input-card {
+            background-color: #ffffff;
+            border-radius: 24px;
+            padding: 35px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            color: #333333;
+        }
+
+        .input-group {
+            margin-bottom: 30px;
+        }
+
+        .input-group:last-child {
+            margin-bottom: 0;
+        }
+
+        .label-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+
+        .label-row label {
+            font-weight: 600;
+            color: #8a1c2e;
+            font-size: 1rem;
+        }
+
+        /* Combined Input Text Box and Unit Badge */
+        .input-wrapper {
+            display: flex;
+            border-radius: 8px;
+            overflow: hidden;
+            border: 1px solid #f0b5c1;
+        }
+
+        .input-wrapper input[type="text"] {
+            flex: 1;
+            padding: 12px 15px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            border: none;
+            background-color: #fecdd6;
+            color: #4a0e17;
+            text-align: left;
+            outline: none;
+            width: 100%;
+        }
+
+        .unit-badge {
+            background-color: #b71c1c;
+            color: #ffffff;
+            padding: 12px 20px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-width: 50px;
+        }
+
+        /* Custom Range Sliders */
+        .slider-wrapper {
+            margin-top: 10px;
+            position: relative;
+        }
+
+        input[type="range"] {
+            -webkit-appearance: none;
+            width: 100%;
+            height: 6px;
+            border-radius: 3px;
+            background: #e0e0e0;
+            outline: none;
+        }
+
+        /* Webkit Browsers (Chrome, Safari, Edge) */
+        input[type="range"]::-webkit-slider-runnable-track {
+            width: 100%;
+            height: 6px;
+            cursor: pointer;
+            background: linear-gradient(to right, #b71c1c 0%, #b71c1c var(--track-fill, 30%), #e0e0e0 var(--track-fill, 30%), #e0e0e0 100%);
+            border-radius: 3px;
+        }
+
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            height: 16px;
+            width: 16px;
+            border-radius: 50%;
+            background: #b71c1c;
+            cursor: pointer;
+            margin-top: -5px;
+            box-shadow: 0 0 4px rgba(0,0,0,0.3);
+        }
+
+        /* Firefox Browsers */
+        input[type="range"]::-moz-range-track {
+            width: 100%;
+            height: 6px;
+            cursor: pointer;
+            background: #e0e0e0;
+            border-radius: 3px;
+        }
+
+        input[type="range"]::-moz-range-progress {
+            background: #b71c1c;
+            height: 6px;
+            border-radius: 3px;
+        }
+
+        input[type="range"]::-moz-range-thumb {
+            height: 16px;
+            width: 16px;
+            border-radius: 50%;
+            background: #b71c1c;
+            cursor: pointer;
+            border: none;
+            box-shadow: 0 0 4px rgba(0,0,0,0.3);
+        }
+
+        .slider-labels {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 6px;
+            font-size: 0.75rem;
+            color: #999999;
+        }
+
+        /* Right Side: Visuals & Results */
+        .results-side {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+        }
+
+        /* Donut Chart Simulation */
+        .chart-container {
+            position: relative;
+            width: 220px;
+            height: 220px;
+            margin-bottom: 25px;
+        }
+
+        .donut-chart {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            background: conic-gradient(
+                #ff4081 0% 30%, 
+                #ffccd7 30% 100%
+            );
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        /* Inner circle to make it a donut */
+        .donut-chart::before {
+            content: "";
+            position: absolute;
+            width: 160px;
+            height: 160px;
+            background: #0d0406; /* Matches the background wrapper area */
+            border-radius: 50%;
+        }
+
+        /* Info Display Blocks */
+        .result-block {
+            margin-bottom: 20px;
+            width: 100%;
+        }
+
+        .result-title {
+            font-size: 0.9rem;
+            color: #f3a3b2;
+            text-transform: capitalize;
+            margin-bottom: 5px;
+            letter-spacing: 0.5px;
+        }
+
+        .result-value {
+            font-size: 2.2rem;
+            font-weight: bold;
+            color: #ffffff;
+        }
+
+        /* Responsive Breakpoints */
+        @media (max-width: 850px) {
+            .calculator-grid {
+                grid-template-columns: 1fr;
+                gap: 40px;
+            }
+
+            h1 {
+                text-align: center;
+            }
+
+            .donut-chart::before {
+                background: #0a0304; /* Matches body background scale on stack */
+            }
+        }
+
+        @media (max-width: 480px) {
+            .input-card {
+                padding: 20px;
+            }
+            
+            .result-value {
+                font-size: 1.8rem;
+            }
+
+            h1 {
+                font-size: 2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="calculator-container">
+    <h1>EMI Calculator</h1>
+    
+    <div class="calculator-grid">
+        <div class="input-card">
+            
+            <div class="input-group">
+                <div class="label-row">
+                    <label for="amountInput">Loan Amount:</label>
+                    <div class="input-wrapper">
+                        <input type="text" id="amountInput" value="25,00,000">
+                        <span class="unit-badge">₹</span>
+                    </div>
+                </div>
+                <div class="slider-wrapper">
+                    <input type="range" id="amountSlider" min="100000" max="2500000" step="50000" value="2500000">
+                    <div class="slider-labels">
+                        <span>0</span><span>5L</span><span>10L</span><span>15L</span><span>20L</span><span>25L</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="input-group">
+                <div class="label-row">
+                    <label for="interestInput">Interest Rate:</label>
+                    <div class="input-wrapper">
+                        <input type="text" id="interestInput" value="9">
+                        <span class="unit-badge">%</span>
+                    </div>
+                </div>
+                <div class="slider-wrapper">
+                    <input type="range" id="interestSlider" min="1" max="25" step="0.1" value="9">
+                    <div class="slider-labels">
+                        <span>0</span><span>5</span><span>10</span><span>15</span><span>20</span><span>25</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="input-group">
+                <div class="label-row">
+                    <label for="tenureInput">Loan Tenure:</label>
+                    <div class="input-wrapper">
+                        <input type="text" id="tenureInput" value="8">
+                        <span class="unit-badge">Yr</span>
+                    </div>
+                </div>
+                <div class="slider-wrapper">
+                    <input type="range" id="tenureSlider" min="1" max="40" step="1" value="8">
+                    <div class="slider-labels">
+                        <span>0</span><span>8</span><span>16</span><span>24</span><span>32</span><span>40</span>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        <div class="results-side">
+            <div class="chart-container">
+                <div class="donut-chart" id="chartPie"></div>
+            </div>
+
+            <div class="result-block">
+                <div class="result-title">Loan EMI</div>
+                <div class="result-value" id="emiDisplay">₹ 36,626</div>
+            </div>
+
+            <div class="result-block">
+                <div class="result-title">Total Interest Payable</div>
+                <div class="result-value" id="interestDisplay">₹ 10,16,049</div>
+            </div>
+
+            <div class="result-block">
+                <div class="result-title">Total Payment</div>
+                <div class="result-value" id="totalDisplay">₹ 35,16,049</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Elements
+    const amountSlider = document.getElementById('amountSlider');
+    const amountInput = document.getElementById('amountInput');
+    const interestSlider = document.getElementById('interestSlider');
+    const interestInput = document.getElementById('interestInput');
+    const tenureSlider = document.getElementById('tenureSlider');
+    const tenureInput = document.getElementById('tenureInput');
+
+    const emiDisplay = document.getElementById('emiDisplay');
+    const interestDisplay = document.getElementById('interestDisplay');
+    const totalDisplay = document.getElementById('totalDisplay');
+    const chartPie = document.getElementById('chartPie');
+
+    // Helper to format currency numbers to Indian system (e.g., 25,00,000)
+    function formatIndianCurrency(num) {
+        let x = Math.round(num).toString();
+        let lastThree = x.substr(x.length - 3);
+        let otherNumbers = x.substr(0, x.length - 3);
+        if (otherNumbers != '') lastThree = ',' + lastThree;
+        return otherNumbers.replace(/\B(?=(\d{2})+(?!\d))/g, ",") + lastThree;
+    }
+
+    // Helper to remove commas for mathematical parsing
+    function cleanNum(val) {
+        return parseFloat(val.toString().replace(/,/g, '')) || 0;
+    }
+
+    // Updates track-fill visually for Webkit browsers
+    function updateSliderTrack(slider) {
+        const min = slider.min || 0;
+        const max = slider.max || 100;
+        const value = slider.value;
+        const percentage = ((value - min) / (max - min)) * 100;
+        slider.style.setProperty('--track-fill', `${percentage}%`);
+    }
+
+    // EMI Logic Calculation
+    function calculateEMI() {
+        const principal = cleanNum(amountInput.value);
+        const annualRate = cleanNum(interestInput.value);
+        const years = cleanNum(tenureInput.value);
+
+        if (principal <= 0 || annualRate <= 0 || years <= 0) {
+            emiDisplay.innerText = "₹ 0";
+            interestDisplay.innerText = "₹ 0";
+            totalDisplay.innerText = "₹ 0";
+            return;
+        }
+
+        const monthlyRate = (annualRate / 12) / 100;
+        const totalMonths = years * 12;
+
+        // Formula: EMI = [P x R x (1+R)^N]/[((1+R)^N)-1]
+        const emi = (principal * monthlyRate * Math.pow(1 + monthlyRate, totalMonths)) / (Math.pow(1 + monthlyRate, totalMonths) - 1);
+        const totalPayment = emi * totalMonths;
+        const totalInterest = totalPayment - principal;
+
+        // Update displays
+        emiDisplay.innerText = "₹ " + formatIndianCurrency(emi);
+        interestDisplay.innerText = "₹ " + formatIndianCurrency(totalInterest);
+        totalDisplay.innerText = "₹ " + formatIndianCurrency(totalPayment);
+
+        // Update Donut Chart Percentages
+        const interestRatio = (totalInterest / totalPayment) * 100;
+        chartPie.style.background = `conic-gradient(#ff4081 0% ${interestRatio}%, #ffccd7 ${interestRatio}% 100%)`;
+    }
+
+    // Link Slider & Input Events
+    function setupSync(slider, input, isCurrency = false) {
+        updateSliderTrack(slider);
+
+        slider.addEventListener('input', (e) => {
+            let val = e.target.value;
+            input.value = isCurrency ? formatIndianCurrency(val) : val;
+            updateSliderTrack(slider);
+            calculateEMI();
+        });
+
+        input.addEventListener('change', (e) => {
+            let val = cleanNum(e.target.value);
+            if (val < parseFloat(slider.min)) val = parseFloat(slider.min);
+            if (val > parseFloat(slider.max)) val = parseFloat(slider.max);
+            
+            slider.value = val;
+            input.value = isCurrency ? formatIndianCurrency(val) : val;
+            updateSliderTrack(slider);
+            calculateEMI();
+        });
+    }
+
+    // Init Sync pairs
+    setupSync(amountSlider, amountInput, true);
+    setupSync(interestSlider, interestInput, false);
+    setupSync(tenureSlider, tenureInput, false);
+
+    // Run computation once at launch
+    calculateEMI();
+</script>
+
+</body>
+</html>
